@@ -1,5 +1,10 @@
 FROM ubuntu:22.04
 
+# Links the GHCR package to this repository (better identification)
+LABEL org.opencontainers.image.source="https://github.com/ORTHOPUS-EXPLORER/vesc_devenv" \
+      org.opencontainers.image.description="VESC development environment" \
+      org.opencontainers.image.vendor="ORTHOPUS-EXPLORER"
+
 ENV DEBIAN_FRONTEND=noninteractive \
     TZ=Europe/Paris
 

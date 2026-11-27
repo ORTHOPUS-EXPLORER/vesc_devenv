@@ -1,3 +1,3 @@
 #! /bin/bash
 
-docker build -t ubuntu-vesc  .
+docker build -t ghcr.io/orthopus-explorer/vesc_devenv:latest  .
