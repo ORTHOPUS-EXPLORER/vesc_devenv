@@ -131,7 +131,7 @@ sudo apt-get install gcc-arm-none-eabi
 
 mkdir build
 cd build
-cmake .. -DCMAKE_TOOLCHAIN_FILE=../cmake/gcc-arm-none-eabi-8-2019-q3-update.cmake ```
+cmake .. -DCMAKE_TOOLCHAIN_FILE=../cmake/gcc-arm-none-eabi-8-2019-q3-update.cmake```
 
 Plug-in the interfact to flash and run:  
 
