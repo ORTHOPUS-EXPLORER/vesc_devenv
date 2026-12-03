@@ -1,0 +1,7 @@
+{
+  "id": "hardware-access",
+  "version": "1.0.0",
+  "name": "Hardware access",
+  "description": "Adds the dev container user to the dialout and plugdev groups (USB serial and CAN adapters).",
+  "installsAfter": ["ghcr.io/devcontainers/features/common-utils"]
+}

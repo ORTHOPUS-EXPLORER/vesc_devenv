@@ -1,3 +1,8 @@
+# Firmware build image (public, published by ORTHOPUS-EXPLORER/vesc_firmware): source of the
+# arm-none-eabi-gcc toolchain, so both images always build the firmware with the same compiler.
+ARG VESC_FIRMWARE_IMAGE=ghcr.io/orthopus-explorer/vesc_firmware:latest
+FROM ${VESC_FIRMWARE_IMAGE} AS vesc_firmware
+
 FROM ubuntu:22.04
 
 # Links the GHCR package to this repository (better identification)
@@ -52,6 +57,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         libgl1-mesa-dri \
         libxcb-xinerama0 \
     && ln -fs /usr/share/zoneinfo/$TZ /etc/localtime \
-    && rm -rf /var/lib/apt/lists/*
+    && rm -rf /var/lib/apt/lists/* \
+    # Sources are mounted from the host with another owner: let git read them (git hash embedded in the firmware)
+    && git config --system --add safe.directory '*'
+
+# --- vesc_firmware build: ARM toolchain (gcc-arm-none-eabi 7-2018-q2) taken from the firmware image.
+COPY --from=vesc_firmware /opt/gcc-arm /opt/gcc-arm
+ENV PATH=/opt/gcc-arm/bin:$PATH
 
 WORKDIR /src

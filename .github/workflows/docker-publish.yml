@@ -52,4 +52,7 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
-          cache-to: type=gha,mode=max
+          # inline: embeds cache metadata in the image, so the devcontainer's "cacheFrom" can reuse its layers
+          cache-to: |
+            type=gha,mode=max
+            type=inline

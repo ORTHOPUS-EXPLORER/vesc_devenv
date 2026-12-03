@@ -1,18 +1,20 @@
 
 ## First install:
 
-# You need a valid bitbucket account with acces to ORTHOPUS repositories
-
-
 pull all the git repositories and submodules with:
 ```
 (HOST)
 ./setup_devenv.sh
 ```
 
-build the docker image that will contain the toolchain required to build vesc_tool and the vesc firmware.
+### VS Code dev container (recommended)
 
-(however, you can install the tools directly on your computer, withour docker, have a look at the dockerfile to know the required dependancies)
+Open this folder in VS Code (with the *Dev Containers* extension) and run **Dev Containers: Reopen in Container**. It uses the same image and the same access as the docker scripts below (host network, `/dev`, X11 for the vesc_tool GUI), mounts the repo at `/src`, and runs as a non-root `vscode` user with your UID (files in `build/` stay yours; `sudo` works without a password for the CAN scripts). All the `(CONT)` commands below work in its integrated terminal.
+
+### Alternative: docker scripts
+
+build the docker image that contains the toolchain required to build vesc_tool and the vesc firmware
+(you can also retrieve already built image by doing: `docker pull ghcr.io/orthopus-explorer/vesc_devenv:latest`):
 ```
 (HOST)
 ./docker-build-vesc.sh
@@ -23,7 +25,7 @@ run container:
 (HOST)
 ./docker-run-vesc.sh
 ```
-you will en up in a shell inside your contaier (CONT), showing something like:
+you will end up in a shell inside your container (CONT), showing something like:
 
 ```
 root@thomas-Precision-3560:/src#
@@ -35,6 +37,10 @@ If you need another terminal inside the container, you can use:
 (CONT)
 ./docker-exec-vesc.sh
 ```
+
+### Alternative: without docker
+
+You can install the tools directly on your computer: have a look at the [Dockerfile](Dockerfile) to know the required dependencies.
 
 ## VESC_tool:
 
@@ -58,11 +64,7 @@ the VESC_tool GUI should start. You can connect with USB or CAN (setup CAN bus w
 
 Still in the container, you can build the firmware:
 
-install the sdk (need to do it only once):
-```
-(CONT)
-./install_sdk.sh
-```
+The ARM toolchain (gcc-arm-none-eabi 7-2018-q2) is already in the image (copied from `ghcr.io/orthopus-explorer/vesc_firmware`), no SDK install is needed.
 
 build the firmware for actuators V3
 

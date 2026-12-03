@@ -1,0 +1,60 @@
+// Dev container for the VESC devenv: vesc_firmware, vesc_tool (GUI over X11) and CAN/USB access.
+// Same image as CI (../Dockerfile) and as docker-run-vesc.sh: the repo is mounted at /src,
+// so the helper scripts (./make_fw_a50s_v23c_8s.sh, ./build_vesc_tool.sh, ./vesc_tool.sh, ...) work as-is.
+{
+  "name": "vesc_devenv",
+  "build": {
+    "dockerfile": "../Dockerfile",
+    "context": "..",
+    // Reuse the layers published by the docker-publish workflow (no full Qt install)
+    "cacheFrom": "ghcr.io/orthopus-explorer/vesc_devenv:latest"
+  },
+
+  "workspaceMount": "source=${localWorkspaceFolder},target=/src,type=bind",
+  "workspaceFolder": "/src",
+
+  // Same access as docker-run-vesc.sh: host network (CAN over socketcan, vesc_tool TCP),
+  // privileged + /dev for USB serial / CAN adapters plugged in after start, X11 socket for the GUI
+  "runArgs": ["--privileged", "--network=host"],
+  "mounts": [
+    "source=/dev,target=/dev,type=bind",
+    "source=/tmp/.X11-unix,target=/tmp/.X11-unix,type=bind"
+  ],
+  "containerEnv": {
+    "DISPLAY": "${localEnv:DISPLAY}",
+    "QT_X11_NO_MITSHM": "1"
+  },
+  // Runs on the host: let local containers draw on the X server (does not fail without X)
+  "initializeCommand": "xhost +local: >/dev/null 2>&1 || true",
+
+  // Non-root "vscode" user, UID/GID matched to the host user so build/ files aren't owned by root.
+  // sudo (no password) is still there for ./setcan0_1M.sh.
+  "features": {
+    "ghcr.io/devcontainers/features/common-utils:2": {
+      "username": "vscode",
+      "installZsh": false,
+      "installOhMyZsh": false,
+      "upgradePackages": false
+    },
+    // Local feature: adds the user to dialout/plugdev (USB serial of the VESC, candleLight)
+    "./hardware-access": {}
+  },
+  "remoteUser": "vscode",
+  "updateRemoteUserUID": true,
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-vscode.cpptools",
+        "ms-vscode.makefile-tools"
+      ],
+      "settings": {
+        "C_Cpp.default.compilerPath": "/opt/gcc-arm/bin/arm-none-eabi-gcc",
+        "C_Cpp.default.intelliSenseMode": "gcc-arm",
+        "C_Cpp.default.cStandard": "gnu99",
+        "makefile.makeDirectory": "${workspaceFolder}/vesc_firmware",
+        "makefile.configureOnOpen": false
+      }
+    }
+  }
+}
